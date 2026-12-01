@@ -13,6 +13,7 @@ export default function ListingDetails() {
   const { user } = useAuth();
   const { items, add } = useCart();
   const [listing, setListing] = useState(null);
+  const [activeImage, setActiveImage] = useState(0);
   const [reviews, setReviews] = useState([]);
   const [confirm, setConfirm] = useState(false);
   const [toast, setToast] = useState(null);
@@ -23,6 +24,7 @@ export default function ListingDetails() {
   const [editRating, setEditRating] = useState(5);
 
   useEffect(() => {
+    setActiveImage(0);
     getListing(id).then((response) => setListing(response.data)).catch(() => setListing(null));
     getReviews(id).then((response) => setReviews(response.data)).catch(() => setReviews([]));
   }, [id]);
@@ -60,11 +62,45 @@ export default function ListingDetails() {
   if (!listing) return <main className="container">Loading...</main>;
   const ownerOrModerator = user && (listing.seller._id === user._id || user.role === "moderator");
   const inCart = items.some((item) => item._id === listing._id);
+  const images = listing.images || [];
+  const showPreviousImage = () => setActiveImage((current) => (current - 1 + images.length) % images.length);
+  const showNextImage = () => setActiveImage((current) => (current + 1) % images.length);
   return (
     <main className="container detail-layout">
       <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
       <section>
-        <div className="gallery">{listing.images.map((src, index) => <img key={src} src={src.startsWith("http") ? src : `http://localhost:5000${src}`} alt={`${listing.title} ${index + 1}`} />)}</div>
+        <div className="gallery" role="group" aria-label="Product images">
+          {images.length > 0 ? (
+            <img
+              key={images[activeImage]}
+              src={images[activeImage].startsWith("http") ? images[activeImage] : `http://localhost:5000${images[activeImage]}`}
+              alt={`${listing.title}, ${activeImage + 1} of ${images.length}`}
+            />
+          ) : (
+            <div className="image-placeholder">No image available</div>
+          )}
+          {images.length > 1 && (
+            <>
+              <button type="button" className="gallery-arrow previous" aria-label="Previous image" onClick={showPreviousImage}>‹</button>
+              <button type="button" className="gallery-arrow next" aria-label="Next image" onClick={showNextImage}>›</button>
+              <div className="gallery-controls">
+                <div className="gallery-dots" aria-label="Choose an image">
+                  {images.map((image, index) => (
+                    <button
+                      type="button"
+                      key={`${image}-${index}`}
+                      className={index === activeImage ? "active" : ""}
+                      aria-label={`Show image ${index + 1}`}
+                      aria-pressed={index === activeImage}
+                      onClick={() => setActiveImage(index)}
+                    />
+                  ))}
+                </div>
+                <span className="gallery-counter">{activeImage + 1} / {images.length}</span>
+              </div>
+            </>
+          )}
+        </div>
       </section>
       <section className="detail-info">
         <p className="eyebrow">{listing.category} · {listing.condition}</p>

@@ -8,7 +8,7 @@ export default function Navbar() {
   const { items } = useCart();
   return (
     <header className="navbar">
-      <Link className="brand" to="/">UniTrade</Link>
+      <Link className="brand" to="/">Campus Market</Link>
       <nav>
         <NavLink to="/listings">Listings</NavLink>
         {user ? (

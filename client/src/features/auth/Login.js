@@ -33,7 +33,7 @@ export default function Login() {
         <label>Email<input type="email" {...register("email")} />{errors.email && <small>{errors.email.message}</small>}</label>
         <label>Password<input type="password" {...register("password")} />{errors.password && <small>{errors.password.message}</small>}</label>
         <button className="primary" disabled={isSubmitting}>{isSubmitting ? "Logging in..." : "Log in"}</button>
-        <p>New to UniTrade? <Link to="/register">Create an account</Link></p>
+        <p>New to Campus Market? <Link to="/register">Create an account</Link></p>
       </form>
     </div>
   );
