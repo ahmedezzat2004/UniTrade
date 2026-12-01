@@ -19,7 +19,7 @@ exports.listListings = asyncHandler(async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(seller)) return res.status(400).json({ message: "Invalid seller ID" });
     filter.seller = seller;
   }
-  if (status) filter.status = status;
+  if (status && status !== "all") filter.status = status;
   if (minPrice || maxPrice) filter.price = {};
   if (minPrice) filter.price.$gte = Number(minPrice);
   if (maxPrice) filter.price.$lte = Number(maxPrice);

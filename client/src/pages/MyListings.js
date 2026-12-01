@@ -9,7 +9,7 @@ export default function MyListings() {
   const [listings, setListings] = useState([]);
   const [deleteId, setDeleteId] = useState(null);
   useEffect(() => {
-    if (user) getListings({ seller: user._id, status: "" }).then((response) => setListings(response.data.data));
+    if (user) getListings({ seller: user._id, status: "all" }).then((response) => setListings(response.data.data));
   }, [user]);
   async function markSold(id) {
     await updateListing(id, { status: "sold" });
