@@ -1,21 +1,40 @@
 import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { loginSchema } from "../../utils/validation";
+import Toast from "../../components/Toast";
 
 export default function Login() {
-  const [message, setMessage] = useState("");
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [toast, setToast] = useState(null);
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } =
+    useForm({ resolver: zodResolver(loginSchema) });
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    event.currentTarget.reset();
-    setMessage("Inputs passed validation. This is a frontend demo.");
+  async function onSubmit(values) {
+    try {
+      await login(values);
+      navigate(location.state?.from || "/", { replace: true });
+    } catch (error) {
+      const message = error.response?.data?.message || "Login failed";
+      setError("password", { message });
+      setToast({ message, type: "error" });
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} onInput={() => setMessage("")}>
-      <h2>Login</h2>
-      <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-      <button type="submit">Log in</button>
-      {message && <p role="status">{message}</p>}
-    </form>
+    <div className="auth-page">
+      <Toast message={toast?.message} type={toast?.type} onClose={() => setToast(null)} />
+      <form className="form-card" onSubmit={handleSubmit(onSubmit)}>
+        <h1>Welcome back</h1>
+        <label>Email<input type="email" {...register("email")} />{errors.email && <small>{errors.email.message}</small>}</label>
+        <label>Password<input type="password" {...register("password")} />{errors.password && <small>{errors.password.message}</small>}</label>
+        <button className="primary" disabled={isSubmitting}>{isSubmitting ? "Logging in..." : "Log in"}</button>
+        <p>New to UniTrade? <Link to="/register">Create an account</Link></p>
+      </form>
+    </div>
   );
 }

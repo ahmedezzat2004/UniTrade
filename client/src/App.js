@@ -1,29 +1,44 @@
-import React, { useState } from "react";
-import Register from "./Register";
-import Login from "./Login";
-import Profile from "./Profile";
+import React from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Register from "./features/auth/Register";
+import Login from "./features/auth/Login";
+import Profile from "./features/profile/Profile";
+import Home from "./pages/Home";
+import Listings from "./pages/Listings";
+import ListingDetails from "./pages/ListingDetails";
+import ListingForm from "./pages/ListingForm";
+import MyListings from "./pages/MyListings";
+import CartPage from "./pages/CartPage";
+import SellerPage from "./pages/SellerPage";
+import NotFound from "./pages/NotFound";
+import "./styles/global.css";
 
 export default function App() {
-  const [page, setPage] = useState("Register");
-  const [profile, setProfile] = useState({
-    name: "Demo Student",
-    email: "student@example.com",
-  });
-
   return (
-    <main>
-      <h1>UniTrade</h1>
-      <p>Campus Marketplace</p>
-      <nav aria-label="Account pages">
-        {["Register", "Login", "Profile"].map((name) => (
-          <button key={name} aria-pressed={page === name} onClick={() => setPage(name)}>
-            {name}
-          </button>
-        ))}
-      </nav>
-      {page === "Register" && <Register onRegister={setProfile} />}
-      {page === "Login" && <Login />}
-      {page === "Profile" && <Profile profile={profile} onSave={setProfile} />}
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/listings" element={<Listings />} />
+            <Route path="/listings/:id" element={<ListingDetails />} />
+            <Route path="/sellers/:id" element={<SellerPage />} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/create-listing" element={<ProtectedRoute><ListingForm /></ProtectedRoute>} />
+            <Route path="/edit-listing/:id" element={<ProtectedRoute><ListingForm /></ProtectedRoute>} />
+            <Route path="/my-listings" element={<ProtectedRoute><MyListings /></ProtectedRoute>} />
+            <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
